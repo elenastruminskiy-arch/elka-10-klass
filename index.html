@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>С Новым годом, 10 класс! — Ёлка в лицах</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Cormorant Garamond / Playfair Display for festive headings -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet" />
+
+  <style>
+    /* Основные шрифты и ночной зимний фон */
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at 50% 35%, #162e59 0%, #0b1936 45%, #050c1d 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: #f8fafc;
+    }
+
+    .font-festive {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    /* Мерцание звёзд на фоне */
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.25; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.2); }
+    }
+
+    /* Мерцание огоньков гирлянды */
+    @keyframes bulbGlow {
+      0%, 100% { opacity: 0.45; filter: brightness(0.9); }
+      50% { opacity: 1; filter: brightness(1.6) drop-shadow(0 0 6px currentColor); }
+    }
+
+    /* Мягкое свечение звезды на макушке */
+    @keyframes starPulse {
+      0%, 100% { filter: drop-shadow(0 0 12px rgba(250, 204, 21, 0.8)); transform: scale(1); }
+      50% { filter: drop-shadow(0 0 26px rgba(253, 224, 71, 1)); transform: scale(1.06); }
+    }
+
+    /* Покачивание шарика на ёлке */
+    @keyframes sway {
+      0%, 100% { transform: rotate(-2deg); }
+      50% { transform: rotate(2deg); }
+    }
+
+    .star-top {
+      transform-origin: 200px 42px;
+      animation: starPulse 2.8s ease-in-out infinite;
+    }
+
+    .garland-bulb {
+      animation: bulbGlow var(--dur, 2s) ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+    }
+
+    .tree-ornament {
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.25s ease;
+      cursor: pointer;
+    }
+    .tree-ornament:hover {
+      transform: translate(-50%, -50%) scale(1.22) !important;
+      z-index: 40;
+      filter: drop-shadow(0 0 12px rgba(250, 204, 21, 0.9));
+    }
+
+    /* Золотая рамка для баннера и карточки */
+    .gold-border-box {
+      background: linear-gradient(135deg, rgba(15, 29, 58, 0.88) 0%, rgba(10, 20, 42, 0.92) 100%);
+      border: 1.5px solid rgba(250, 204, 21, 0.55);
+      box-shadow: 0 0 28px rgba(250, 204, 21, 0.14), inset 0 0 18px rgba(250, 204, 21, 0.08);
+    }
+
+    /* Золотое кольцо шарика в предпросмотре */
+    .bauble-ring {
+      background: conic-gradient(from 140deg, #b45309, #fde047, #d97706, #fef08a, #92400e, #fde047, #b45309);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), 0 0 25px rgba(250, 204, 21, 0.35);
+    }
+
+    /* Ушко ёлочного шарика */
+    .bauble-cap {
+      background: linear-gradient(90deg, #92400e 0%, #fde047 35%, #f59e0b 60%, #78350f 100%);
+      box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.6), 0 2px 6px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Плавный кастомный скроллбар для модальных окон */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.4);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(250, 204, 21, 0.4);
+      border-radius: 9999px;
+    }
+
+    /* Canvas для снежинок и звёзд */
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+  </style>
+</head>
+<body class="relative antialiased selection:bg-amber-400 selection:text-slate-900">
+
+  <!-- Фоновый Canvas со звёздами и плавно падающими снежинками -->
+  <canvas id="snow-canvas"></canvas>
+
+  <!-- Мягкое сияние за ёлкой -->
+  <div class="pointer-events-none fixed inset-0 z-0 flex items-center justify-center overflow-hidden">
+    <div class="w-[700px] h-[700px] rounded-full bg-blue-500/15 blur-[130px]"></div>
+  </div>
+
+  <!-- Основной контейнер приложения -->
+  <div class="relative z-10 max-w-6xl mx-auto px-4 py-6 sm:py-8 flex flex-col min-h-screen">
+
+    <!-- Верхний заголовок и праздничный баннер -->
+    <header class="text-center mb-6 sm:mb-8">
+      <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-amber-400/10 border border-amber-300/30 text-amber-200 text-xs sm:text-sm font-medium tracking-wider uppercase mb-3">
+        <span>✨</span>
+        <span>10 класс • Новый год 2027</span>
+        <span>✨</span>
+      </div>
+
+      <div class="gold-border-box rounded-3xl px-5 py-4 sm:px-10 sm:py-5 max-w-2xl mx-auto backdrop-blur-md">
+        <h1 class="font-festive text-2xl sm:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-yellow-100 to-amber-300 drop-shadow">
+          🎄 С Новым годом, 10 класс! 🎄
+        </h1>
+        <p class="mt-1.5 text-sm sm:text-base text-amber-100/85 italic font-festive tracking-wide">
+          Ёлка в лицах — ваши фото и пожелания
+        </p>
+      </div>
+
+      <!-- Панель основных кнопок действий -->
+      <div class="mt-5 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+        <button id="btn-open-add" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-slate-950 font-semibold text-sm sm:text-base shadow-lg shadow-amber-500/25 transition active:scale-95">
+          <span>🎁</span>
+          <span>Добавить свой шарик</span>
+        </button>
+
+        <button id="btn-slideshow" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-slate-800/80 hover:bg-slate-700/90 border border-amber-300/30 text-amber-100 font-medium text-sm transition active:scale-95">
+          <span id="slideshow-icon">▶️</span>
+          <span id="slideshow-text">Слайд-шоу</span>
+        </button>
+
+        <button id="btn-whatsapp" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-emerald-600/90 hover:bg-emerald-500 text-white font-medium text-sm shadow-lg shadow-emerald-600/20 transition active:scale-95">
+          <span>📲</span>
+          <span>Поделиться в WhatsApp</span>
+        </button>
+
+        <button id="btn-open-teacher" class="relative inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-indigo-950/85 hover:bg-indigo-900/90 border border-indigo-400/40 text-indigo-100 font-medium text-sm transition active:scale-95">
+          <span>👩‍🏫</span>
+          <span>Панель учителя</span>
+          <span id="pending-badge" class="hidden absolute -top-2 -right-2 min-w-[22px] h-[22px] px-1.5 rounded-full bg-rose-500 text-white text-xs font-bold flex items-center justify-center shadow-md animate-pulse">
+            0
+          </span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Центральная рабочая область: Ёлка + Карточка просмотра -->
+    <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+
+      <!-- Секция с ёлкой -->
+      <div class="lg:col-span-7 flex flex-col items-center justify-center relative">
+        <!-- Контейнер ёлки с фиксированным соотношением сторон для точного позиционирования шариков -->
+        <div id="tree-wrapper" class="relative w-full max-w-[460px] aspect-[400/540] select-none mx-auto">
+
+          <!-- Детализированная SVG-ёлка -->
+          <svg viewBox="0 0 400 540" class="w-full h-full drop-shadow-[0_18px_35px_rgba(0,0,0,0.65)]" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <!-- Градиенты хвои -->
+              <linearGradient id="pineDark" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#0f5132" />
+                <stop offset="50%" stop-color="#0b3d26" />
+                <stop offset="100%" stop-color="#052416" />
+              </linearGradient>
+              <linearGradient id="pineMid" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#198754" />
+                <stop offset="65%" stop-color="#0f5132" />
+                <stop offset="100%" stop-color="#093622" />
+              </linearGradient>
+              <linearGradient id="pineLight" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#2ea86f" />
+                <stop offset="100%" stop-color="#146c43" />
+              </linearGradient>
+              <!-- Градиент ствола -->
+              <linearGradient id="trunkGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#3e2723" />
+                <stop offset="45%" stop-color="#6d4c41" />
+                <stop offset="100%" stop-color="#3e2723" />
+              </linearGradient>
+              <!-- Градиент звезды -->
+              <linearGradient id="starGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fff9c4" />
+                <stop offset="45%" stop-color="#fde047" />
+                <stop offset="100%" stop-color="#d97706" />
+              </linearGradient>
+              <!-- Свечение под ёлкой -->
+              <radialGradient id="floorGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#60a5fa" stop-opacity="0.32" />
+                <stop offset="70%" stop-color="#1e3a8a" stop-opacity="0.08" />
+                <stop offset="100%" stop-color="#000000" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+
+            <!-- Снежная площадка и сияние под ёлкой -->
+            <ellipse cx="200" cy="492" rx="175" ry="30" fill="url(#floorGlow)" />
+            <ellipse cx="200" cy="490" rx="145" ry="18" fill="rgba(226, 232, 240, 0.14)" />
+
+            <!-- Ствол ёлки -->
+            <rect x="178" y="425" width="44" height="62" rx="6" fill="url(#trunkGrad)" />
+
+            <!-- Ярусы пышной ели (снизу вверх) -->
+            <!-- 5-й (нижний) ярус -->
+            <path d="M200 295 C140 340, 82 390, 44 432 C68 446, 98 438, 122 448 C148 456, 174 446, 200 456 C226 446, 252 456, 278 448 C302 438, 332 446, 356 432 C318 390, 260 340, 200 295 Z" fill="url(#pineDark)" />
+            <path d="M200 295 C150 335, 100 382, 62 422 C92 434, 122 426, 150 436 C172 442, 186 432, 200 438 C214 432, 228 442, 250 436 C278 426, 308 434, 338 422 C300 382, 250 335, 200 295 Z" fill="url(#pineMid)" />
+
+            <!-- 4-й ярус -->
+            <path d="M200 228 C148 272, 98 318, 66 356 C90 368, 118 360, 142 368 C164 374, 182 364, 200 374 C218 364, 236 374, 258 368 C282 360, 310 368, 334 356 C302 318, 252 272, 200 228 Z" fill="url(#pineDark)" />
+            <path d="M200 228 C156 266, 112 310, 82 346 C108 356, 134 348, 158 356 C176 362, 188 352, 200 358 C212 352, 224 362, 242 356 C266 348, 292 356, 318 346 C288 310, 244 266, 200 228 Z" fill="url(#pineMid)" />
+
+            <!-- 3-й ярус -->
+            <path d="M200 164 C156 204, 114 246, 88 282 C112 292, 138 284, 160 292 C176 298, 188 288, 200 296 C212 288, 224 298, 240 292 C262 284, 288 292, 312 282 C286 246, 244 204, 200 164 Z" fill="url(#pineDark)" />
+            <path d="M200 164 C162 200, 126 238, 102 272 C126 280, 150 274, 170 280 C184 284, 192 276, 200 282 C208 276, 216 284, 230 280 C250 274, 274 280, 298 272 C274 238, 238 200, 200 164 Z" fill="url(#pineLight)" />
+
+            <!-- 2-й ярус -->
+            <path d="M200 105 C166 138, 134 174, 112 208 C134 218, 156 210, 174 218 C184 222, 192 214, 200 220 C208 214, 216 222, 226 218 C244 210, 266 218, 288 208 C266 174, 234 138, 200 105 Z" fill="url(#pineDark)" />
+            <path d="M200 105 C170 135, 144 166, 126 198 C146 206, 166 200, 182 206 C190 210, 195 204, 200 208 C205 204, 210 210, 218 206 C234 200, 254 206, 274 198 C256 166, 230 135, 200 105 Z" fill="url(#pineMid)" />
+
+            <!-- 1-й (верхний) ярус -->
+            <path d="M200 54 C178 82, 156 112, 138 140 C156 148, 172 142, 186 148 C192 150, 196 146, 200 150 C204 146, 208 150, 214 148 C228 142, 244 148, 262 140 C244 112, 222 82, 200 54 Z" fill="url(#pineLight)" />
+
+            <!-- Блестящие бусы (золотые, жемчужные и красные гирлянды-нити) -->
+            <g fill="none" stroke-linecap="round">
+              <!-- Золотые нити -->
+              <path d="M158 132 Q200 162 246 130" stroke="#fde047" stroke-width="2.5" stroke-dasharray="1 6" />
+              <path d="M126 200 Q200 245 278 196" stroke="#f59e0b" stroke-width="3" stroke-dasharray="1 7" />
+              <path d="M98 278 Q200 330 306 270" stroke="#fde047" stroke-width="3.2" stroke-dasharray="1 7.5" />
+              <path d="M68 360 Q200 422 336 352" stroke="#f59e0b" stroke-width="3.5" stroke-dasharray="1 8" />
+
+              <!-- Жемчужные и красные бусы -->
+              <path d="M144 172 Q200 202 260 166" stroke="#f8fafc" stroke-width="2.4" stroke-dasharray="1 6.5" opacity="0.9" />
+              <path d="M110 240 Q200 288 292 234" stroke="#ef4444" stroke-width="2.8" stroke-dasharray="1 7" opacity="0.95" />
+              <path d="M84 318 Q200 374 320 310" stroke="#f8fafc" stroke-width="3" stroke-dasharray="1 7.5" opacity="0.9" />
+              <path d="M58 402 Q200 462 346 394" stroke="#ef4444" stroke-width="3.2" stroke-dasharray="1 8" opacity="0.95" />
+            </g>
+
+            <!-- Провода электрической гирлянды -->
+            <g fill="none" stroke="rgba(15, 23, 42, 0.55)" stroke-width="1.2">
+              <path d="M150 144 Q200 176 254 140" />
+              <path d="M118 214 Q200 264 284 206" />
+              <path d="M90 294 Q200 350 314 286" />
+              <path d="M62 378 Q200 442 342 368" />
+            </g>
+
+            <!-- Разноцветные мерцающие лампочки гирлянды -->
+            <g id="svg-garland-lights"></g>
+
+            <!-- Золотая звезда на макушке -->
+            <g class="star-top">
+              <polygon
+                points="200,12 208,32 230,32 212,45 219,66 200,53 181,66 188,45 170,32 192,32"
+                fill="url(#starGrad)"
+                stroke="#fef08a"
+                stroke-width="1.2"
+              />
+              <circle cx="200" cy="40" r="5" fill="#fffbeb" opacity="0.9" />
+            </g>
+
+            <!-- Красивые подарки с лентами и бантами под ёлкой -->
+            <!-- Подарок 1 (красный с золотой лентой) -->
+            <g transform="translate(88, 452)">
+              <rect x="0" y="10" width="44" height="36" rx="4" fill="#dc2626" />
+              <rect x="-2" y="6" width="48" height="9" rx="3" fill="#b91c1c" />
+              <rect x="18" y="6" width="8" height="40" fill="#facc15" />
+              <rect x="0" y="24" width="44" height="7" fill="#facc15" />
+              <!-- Бант -->
+              <path d="M22 6 C14 -6, 4 0, 14 6 Z" fill="#fde047" />
+              <path d="M22 6 C30 -6, 40 0, 30 6 Z" fill="#fde047" />
+              <circle cx="22" cy="6" r="3.5" fill="#eab308" />
+            </g>
+
+            <!-- Подарок 2 (золотой с красной лентой) -->
+            <g transform="translate(140, 462)">
+              <rect x="0" y="8" width="38" height="30" rx="4" fill="#f59e0b" />
+              <rect x="-2" y="5" width="42" height="8" rx="3" fill="#d97706" />
+              <rect x="15" y="5" width="7" height="33" fill="#ef4444" />
+              <rect x="0" y="20" width="38" height="6" fill="#ef4444" />
+              <path d="M18.5 5 C11 -5, 4 0, 12 5 Z" fill="#f87171" />
+              <path d="M18.5 5 C26 -5, 33 0, 25 5 Z" fill="#f87171" />
+            </g>
+
+            <!-- Подарок 3 (синий с серебряной лентой) -->
+            <g transform="translate(192, 456)">
+              <rect x="0" y="10" width="46" height="38" rx="4" fill="#2563eb" />
+              <rect x="-2" y="6" width="50" height="9" rx="3" fill="#1d4ed8" />
+              <rect x="19" y="6" width="8" height="42" fill="#e2e8f0" />
+              <rect x="0" y="25" width="46" height="7" fill="#e2e8f0" />
+              <path d="M23 6 C14 -6, 4 0, 15 6 Z" fill="#f8fafc" />
+              <path d="M23 6 C32 -6, 42 0, 31 6 Z" fill="#f8fafc" />
+            </g>
+
+            <!-- Подарок 4 (фиолетовый с золотой лентой) -->
+            <g transform="translate(248, 460)">
+              <rect x="0" y="8" width="42" height="32" rx="4" fill="#7c3aed" />
+              <rect x="-2" y="5" width="46" height="8" rx="3" fill="#6d28d9" />
+              <rect x="17.5" y="5" width="7" height="35" fill="#fde047" />
+              <rect x="0" y="21" width="42" height="6" fill="#fde047" />
+              <path d="M21 5 C13 -5, 5 0, 14 5 Z" fill="#fef08a" />
+              <path d="M21 5 C29 -5, 37 0, 28 5 Z" fill="#fef08a" />
+            </g>
+
+            <!-- Подарок 5 (изумрудный с белой лентой) -->
+            <g transform="translate(296, 468)">
+              <rect x="0" y="6" width="32" height="24" rx="3" fill="#059669" />
+              <rect x="-2" y="4" width="36" height="7" rx="2" fill="#047857" />
+              <rect x="13" y="4" width="6" height="26" fill="#f8fafc" />
+              <path d="M16 4 C10 -4, 4 0, 11 4 Z" fill="#ffffff" />
+              <path d="M16 4 C22 -4, 28 0, 21 4 Z" fill="#ffffff" />
+            </g>
+          </svg>
+
+          <!-- Слой с интерактивными шариками (изначально пустой!) -->
+          <div id="ornaments-layer" class="absolute inset-0 pointer-events-none"></div>
+        </div>
+
+        <!-- Подпись-подсказка под ёлкой -->
+        <p id="tree-status-hint" class="mt-3 text-center text-xs sm:text-sm text-amber-100/75 px-4">
+          Ёлка пока свободна — станьте первым, кто повесит свой шарик с фото и пожеланием!
+        </p>
+      </div>
+
+      <!-- Правая колонка: Карточка просмотра выбранного шарика -->
+      <aside class="lg:col-span-5 flex flex-col items-center justify-center">
+        <div class="gold-border-box w-full max-w-md rounded-3xl p-6 sm:p-8 text-center backdrop-blur-md transition-all duration-300">
+          <!-- Состояние, когда шарик ещё не выбран -->
+          <div id="preview-empty-state" class="py-8 flex flex-col items-center">
+            <div class="w-28 h-28 rounded-full border-2 border-dashed border-amber-300/40 flex items-center justify-center text-4xl mb-4 bg-slate-900/40">
+              🎄
+            </div>
+            <h2 class="font-festive text-xl sm:text-2xl text-amber-200 mb-2">
+              Ждём ваши шарики!
+            </h2>
+            <p class="text-sm text-slate-300/90 max-w-xs leading-relaxed">
+              Нажмите <span class="text-amber-300 font-semibold">«Добавить свой шарик»</span>, загрузите фотографию и выберите тёплое пожелание для одноклассников и родителей.
+            </p>
+            <div id="storage-mode-pill" class="mt-5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-800/80 border border-slate-600/50 text-[11px] text-slate-300">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <span>Подключение к базе...</span>
+            </div>
+          </div>
+
+          <!-- Состояние, когда выбран конкретный шарик -->
+          <div id="preview-card-state" class="hidden flex-col items-center">
+            <!-- Крупный золотой шарик с ушком -->
+            <div class="relative flex flex-col items-center mb-5 mt-1">
+              <!-- Петелька и ушко -->
+              <div class="w-5 h-3 border-2 border-amber-300 rounded-t-full -mb-0.5"></div>
+              <div class="bauble-cap w-12 h-5 rounded-md z-10"></div>
+              <!-- Само золотое кольцо и фото -->
+              <div class="bauble-ring p-2 rounded-full -mt-1.5">
+                <div class="w-44 h-44 sm:w-52 sm:h-52 rounded-full overflow-hidden bg-slate-900 flex items-center justify-center relative">
+                  <img id="card-photo" src="" alt="Фото" class="w-full h-full object-cover" />
+                  <!-- Блик стекла на шарике -->
+                  <div class="pointer-events-none absolute inset-0 rounded-full bg-gradient-to-tr from-transparent via-white/10 to-white/30"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Имя -->
+            <h3 id="card-name" class="font-festive text-2xl sm:text-3xl font-bold text-amber-200 tracking-wide">
+              Имя
+            </h3>
+            <div class="flex items-center justify-center gap-2 my-2.5 text-amber-400/70 text-xs">
+              <span>•</span><span>•</span><span>•</span>
+            </div>
+            <!-- Пожелание -->
+            <p id="card-wish" class="text-base sm:text-lg text-slate-100 leading-relaxed max-w-sm">
+              «Пожелание»
+            </p>
+            <!-- Роль (ученик / родитель) -->
+            <span id="card-role" class="mt-4 inline-block px-3 py-1 rounded-full bg-amber-400/15 border border-amber-300/30 text-amber-200 text-xs">
+              10 класс
+            </span>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Футер -->
+    <footer class="mt-8 text-center text-xs text-slate-400/80">
+      Сделано с теплом для 10 класса • С наступающим 2027 годом!
+    </footer>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО: ДОБАВИТЬ СВОЙ ШАРИК -->
+  <div id="modal-add" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="gold-border-box relative w-full max-w-3xl rounded-3xl p-5 sm:p-7 my-auto max-h-[92vh] overflow-y-auto">
+      <!-- Кнопка закрытия -->
+      <button id="btn-close-add" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-800/80 hover:bg-slate-700 text-slate-200 flex items-center justify-center transition">
+        ✕
+      </button>
+
+      <h2 class="font-festive text-2xl sm:text-3xl text-amber-200 font-bold text-center mb-1">
+        Добавить свой шарик
+      </h2>
+      <p class="text-xs sm:text-sm text-slate-300 text-center mb-6">
+        После отправки шарик появится на ёлке, как только его одобрит учитель
+      </p>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+        <!-- Форма добавления (левая часть) -->
+        <div class="md:col-span-7 space-y-4">
+          <!-- Кнопка загрузки фото -->
+          <div>
+            <label class="block text-xs font-medium text-amber-200 mb-1.5">1. Фотография для шарика</label>
+            <div class="flex items-center gap-3">
+              <label for="input-photo" class="cursor-pointer inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-300/50 text-amber-100 text-sm font-medium transition">
+                <span>📷</span>
+                <span>Добавить фотографию</span>
+              </label>
+              <input id="input-photo" type="file" accept="image/*" class="hidden" />
+              <span id="photo-status" class="text-xs text-slate-400">Файл не выбран</span>
+            </div>
+          </div>
+
+          <!-- Имя -->
+          <div>
+            <label for="input-name" class="block text-xs font-medium text-amber-200 mb-1.5">2. Имя (или фамилия)</label>
+            <input id="input-name" type="text" maxlength="40" placeholder="Например: Алина, Диар или Семья Ивановых"
+              class="w-full px-4 py-2.5 rounded-xl bg-slate-900/90 border border-slate-600 focus:border-amber-400 focus:outline-none text-slate-100 placeholder-slate-500 text-sm" />
+          </div>
+
+          <!-- Кто добавляет -->
+          <div class="flex gap-2">
+            <button type="button" data-role="Ученик 10 класса" class="role-btn flex-1 py-2 rounded-xl text-xs font-medium border border-amber-400 bg-amber-400/20 text-amber-100 transition">
+              👨‍🎓 Ученик
+            </button>
+            <button type="button" data-role="Родитель 10 класса" class="role-btn flex-1 py-2 rounded-xl text-xs font-medium border border-slate-600 bg-slate-900/60 text-slate-300 hover:border-amber-300/50 transition">
+              👨‍👩‍👧 Родитель
+            </button>
+          </div>
+
+          <!-- Пожелание -->
+          <div>
+            <label for="input-wish" class="block text-xs font-medium text-amber-200 mb-1.5">3. Ваше пожелание</label>
+            <textarea id="input-wish" rows="3" maxlength="160" placeholder="Напишите тёплое поздравление или выберите шаблон ниже..."
+              class="w-full px-4 py-2.5 rounded-xl bg-slate-900/90 border border-slate-600 focus:border-amber-400 focus:outline-none text-slate-100 placeholder-slate-500 text-sm resize-none"></textarea>
+            <div class="flex justify-between items-center mt-1.5">
+              <button id="btn-add-wish-focus" type="button" class="text-xs text-amber-300 hover:text-amber-200 font-medium underline underline-offset-2">
+                + Добавить пожелание из шаблонов
+              </button>
+              <span id="wish-counter" class="text-[11px] text-slate-400">0/160</span>
+            </div>
+          </div>
+
+          <!-- Готовые шаблоны пожеланий для учеников и родителей 10 класса -->
+          <div class="rounded-2xl bg-slate-900/70 border border-slate-700/70 p-3">
+            <div class="flex gap-2 mb-2.5">
+              <button type="button" id="tab-students" class="flex-1 py-1.5 rounded-lg text-xs font-semibold bg-amber-400 text-slate-950 transition">
+                Для учеников 10 класса
+              </button>
+              <button type="button" id="tab-parents" class="flex-1 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
+                Для родителей 10 класса
+              </button>
+            </div>
+            <div id="templates-list" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <!-- Кнопка отправки -->
+          <button id="btn-submit-bauble" type="button"
+            class="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-slate-950 font-bold text-sm sm:text-base shadow-lg shadow-amber-500/25 transition active:scale-[0.98]">
+            ✨ Отправить на одобрение учителю
+          </button>
+        </div>
+
+        <!-- Предварительный просмотр в реальном времени (правая часть) -->
+        <div class="md:col-span-5 flex flex-col items-center justify-center rounded-2xl bg-slate-950/60 border border-amber-300/25 p-5">
+          <span class="text-[11px] uppercase tracking-widest text-amber-300/80 mb-3">
+            Предпросмотр шарика
+          </span>
+
+          <div class="relative flex flex-col items-center mb-4">
+            <div class="w-4 h-2.5 border-2 border-amber-300 rounded-t-full -mb-0.5"></div>
+            <div class="bauble-cap w-9 h-4 rounded-md z-10"></div>
+            <div class="bauble-ring p-1.5 rounded-full -mt-1">
+              <div class="w-32 h-32 rounded-full overflow-hidden bg-slate-800 flex items-center justify-center relative">
+                <img id="live-preview-img" src="" alt="Предпросмотр" class="hidden w-full h-full object-cover" />
+                <span id="live-preview-placeholder" class="text-4xl">😊</span>
+                <div class="pointer-events-none absolute inset-0 rounded-full bg-gradient-to-tr from-transparent via-white/10 to-white/30"></div>
+              </div>
+            </div>
+          </div>
+
+          <p id="live-preview-name" class="font-festive text-xl font-bold text-amber-200 text-center">
+            Ваше имя
+          </p>
+          <p id="live-preview-wish" class="mt-2 text-xs text-slate-200/90 text-center leading-relaxed max-w-[200px]">
+            «С Новым годом, 10 класс!»
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО: ПАНЕЛЬ УЧИТЕЛЯ -->
+  <div id="modal-teacher" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="gold-border-box relative w-full max-w-3xl rounded-3xl p-5 sm:p-7 my-auto max-h-[90vh] overflow-y-auto">
+      <button id="btn-close-teacher" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-800/80 hover:bg-slate-700 text-slate-200 flex items-center justify-center transition">
+        ✕
+      </button>
+
+      <h2 class="font-festive text-2xl sm:text-3xl text-amber-200 font-bold text-center mb-1">
+        👩‍🏫 Панель учителя
+      </h2>
+      <p class="text-xs text-slate-300 text-center mb-5">
+        Одобряйте новые шарики для ёлки 10 класса или удаляйте лишние
+      </p>
+
+      <!-- Экран ввода PIN-кода -->
+      <div id="teacher-pin-screen" class="max-w-xs mx-auto text-center py-4">
+        <label class="block text-sm text-amber-100 mb-2">Введите PIN-код учителя</label>
+        <input id="input-teacher-pin" type="password" inputmode="numeric" maxlength="6" placeholder="****"
+          class="w-full text-center tracking-[0.5em] text-2xl px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-600 focus:border-amber-400 focus:outline-none text-amber-200 mb-2" />
+        <p class="text-[11px] text-slate-400 mb-4">Подсказка: стандартный PIN-код — <strong class="text-amber-300">2027</strong></p>
+        <button id="btn-unlock-teacher" class="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold text-sm transition">
+          Войти в панель
+        </button>
+      </div>
+
+      <!-- Контент панели после входа -->
+      <div id="teacher-dashboard" class="hidden space-y-6">
+        <!-- Список на модерации -->
+        <section>
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm sm:text-base font-semibold text-amber-200">
+              На модерации (<span id="count-pending">0</span>)
+            </h3>
+          </div>
+          <div id="pending-list" class="space-y-3">
+            <p class="text-sm text-slate-400 text-center py-4 bg-slate-900/50 rounded-2xl border border-slate-800">
+              Нет заявок, ожидающих проверки
+            </p>
+          </div>
+        </section>
+
+        <!-- Одобренные шарики на ёлке -->
+        <section>
+          <h3 class="text-sm sm:text-base font-semibold text-emerald-300 mb-3">
+            Уже на ёлке (<span id="count-approved">0</span>)
+          </h3>
+          <div id="approved-list" class="space-y-2.5 max-h-64 overflow-y-auto pr-1">
+            <p class="text-sm text-slate-400 text-center py-4 bg-slate-900/50 rounded-2xl border border-slate-800">
+              На ёлке пока нет одобренных шариков
+            </p>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- Всплывающее уведомление (Toast вместо alert) -->
+  <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] opacity-0 translate-y-4 transition-all duration-300">
+    <div id="toast-inner" class="px-5 py-3 rounded-2xl bg-slate-900/95 border border-amber-400/50 text-amber-100 text-sm font-medium shadow-2xl flex items-center gap-2">
+      <span id="toast-icon">✨</span>
+      <span id="toast-text">Готово!</span>
+    </div>
+  </div>
+
+  <!-- Основной скрипт приложения с Firebase (и автоматическим фолбэком) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      doc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. НАСТРОЙКИ И ШАБЛОНЫ ПОЖЕЛАНИЙ
+    // =========================================================================
+    const TEACHER_PIN = '2027';
+
+    const WISH_TEMPLATES = {
+      students: [
+        'Отличных оценок и лёгкого года!',
+        'Счастья, тепла и крутых моментов!',
+        'Пусть сбудутся все мечты в 2027 году!',
+        'Здоровья, радости и побольше выходных!',
+        'Удачи на контрольных и в новых проектах!',
+        'Крепкой дружбы и вдохновения!'
+      ],
+      parents: [
+        'Здоровья, благополучия и тепла нашим семьям!',
+        'Терпения, мудрости и гордости за наших детей!',
+        'Пусть каждый день нового года приносит радость!',
+        'Мира, добра и уюта в каждый дом!',
+        'Успехов нашему 10 классу и любимым учителям!'
+      ]
+    };
+
+    // Фиксированные красивые координаты свободных мест на ветвях ёлки (в процентах)
+    const TREE_SLOTS = [
+      { x: 50, y: 24 },
+      { x: 42, y: 31 }, { x: 58, y: 31 },
+      { x: 35, y: 40 }, { x: 50, y: 38 }, { x: 65, y: 40 },
+      { x: 30, y: 49 }, { x: 43, y: 48 }, { x: 57, y: 48 }, { x: 70, y: 49 },
+      { x: 25, y: 58 }, { x: 38, y: 57 }, { x: 50, y: 57 }, { x: 62, y: 57 }, { x: 75, y: 58 },
+      { x: 22, y: 67 }, { x: 34, y: 67 }, { x: 46, y: 66 }, { x: 58, y: 66 }, { x: 70, y: 67 }, { x: 79, y: 67 },
+      { x: 18, y: 76 }, { x: 29, y: 76 }, { x: 40, y: 75 }, { x: 50, y: 75 }, { x: 60, y: 75 }, { x: 71, y: 76 }, { x: 82, y: 76 },
+      { x: 26, y: 82 }, { x: 44, y: 81 }, { x: 56, y: 81 }, { x: 74, y: 82 }
+    ];
+
+    // =========================================================================
+    // 2. СОСТОЯНИЕ ПРИЛОЖЕНИЯ
+    // =========================================================================
+    let ornaments = []; // Все записи (pending + approved)
+    let selectedId = null;
+    let uploadedPhotoDataUrl = '';
+    let selectedRole = 'Ученик 10 класса';
+    let currentTemplateTab = 'students';
+    let isTeacherUnlocked = false;
+    let slideshowTimer = null;
+    let slideshowIndex = 0;
+
+    // Firebase
+    let useFirebase = false;
+    let db = null;
+    let auth = null;
+    let appId = 'default-app-id';
+    let currentUser = null;
+
+    // =========================================================================
+    // 3. УТИЛИТЫ: TOAST, СЖАТИЕ ФОТО, ГИРЛЯНДА И СНЕГОПАД
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(text, icon = '✨') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-text').textContent = text;
+      document.getElementById('toast-icon').textContent = icon;
+      toast.classList.remove('opacity-0', 'translate-y-4');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-4');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 3200);
+    }
+
+    // Сжимаем загруженное изображение в квадратный JPEG (чтобы легко помещалось в Firestore)
+    function compressImageToSquare(file, size = 280, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            const minSide = Math.min(img.width, img.height);
+            const sx = (img.width - minSide) / 2;
+            const sy = (img.height - minSide) / 2;
+            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // Создание мерцающих лампочек на SVG-ёлке
+    function initGarlandLights() {
+      const container = document.getElementById('svg-garland-lights');
+      const colors = ['#fde047', '#f43f5e', '#38bdf8', '#4ade80', '#f97316', '#c084fc'];
+      const rows = [
+        { y: 152, xStart: 156, xEnd: 248, count: 6, curve: 14 },
+        { y: 222, xStart: 124, xEnd: 278, count: 8, curve: 22 },
+        { y: 302, xStart: 96, xEnd: 308, count: 10, curve: 26 },
+        { y: 386, xStart: 68, xEnd: 336, count: 12, curve: 32 }
+      ];
+
+      let html = '';
+      rows.forEach((row, rIdx) => {
+        for (let i = 0; i < row.count; i++) {
+          const t = row.count === 1 ? 0.5 : i / (row.count - 1);
+          const x = row.xStart + (row.xEnd - row.xStart) * t;
+          const y = row.y + Math.sin(t * Math.PI) * row.curve;
+          const color = colors[(i + rIdx * 2) % colors.length];
+          const dur = (1.5 + ((i * 3 + rIdx) % 5) * 0.35).toFixed(2);
+          const delay = ((i * 0.4 + rIdx * 0.3) % 2.2).toFixed(2);
+          html += `<circle class="garland-bulb" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.2" fill="${color}" style="color:${color};--dur:${dur}s;--delay:${delay}s" />`;
+        }
+      });
+      container.innerHTML = html;
+    }
+
+    // Анимация звёзд и снегопада на Canvas
+    function initSnowCanvas() {
+      const canvas = document.getElementById('snow-canvas');
+      const ctx = canvas.getContext('2d');
+      let w = (canvas.width = window.innerWidth);
+      let h = (canvas.height = window.innerHeight);
+
+      window.addEventListener('resize', () => {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      });
+
+      const stars = Array.from({ length: 70 }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h * 0.78,
+        r: Math.random() * 1.6 + 0.4,
+        phase: Math.random() * Math.PI * 2,
+        speed: Math.random() * 0.02 + 0.008
+      }));
+
+      const flakes = Array.from({ length: 65 }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: Math.random() * 2.6 + 0.8,
+        vy: Math.random() * 0.9 + 0.35,
+        vx: Math.random() * 0.5 - 0.25,
+        alpha: Math.random() * 0.6 + 0.25
+      }));
+
+      function frame() {
+        ctx.clearRect(0, 0, w, h);
+
+        // Звёзды
+        for (const s of stars) {
+          s.phase += s.speed;
+          const op = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(s.phase));
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 248, 220, ${op.toFixed(2)})`;
+          ctx.fill();
+        }
+
+        // Снежинки
+        for (const f of flakes) {
+          f.y += f.vy;
+          f.x += f.vx + Math.sin(f.y * 0.01) * 0.2;
+          if (f.y > h + 5) {
+            f.y = -5;
+            f.x = Math.random() * w;
+          }
+          if (f.x > w + 5) f.x = -5;
+          if (f.x < -5) f.x = w + 5;
+
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(241, 245, 249, ${f.alpha.toFixed(2)})`;
+          ctx.fill();
+        }
+
+        requestAnimationFrame(frame);
+      }
+
+      requestAnimationFrame(frame);
+    }
+
+    // =========================================================================
+    // 4. ПОДКЛЮЧЕНИЕ К FIREBASE (С ФОЛБЭКОМ В ПАМЯТЬ)
+    // =========================================================================
+    function updateStorageBadge(text, ok = true) {
+      const pill = document.getElementById('storage-mode-pill');
+      if (!pill) return;
+      pill.innerHTML = `<span class="w-2 h-2 rounded-full ${ok ? 'bg-emerald-400' : 'bg-amber-400'}"></span><span>${text}</span>`;
+    }
+
+    async function initStorage() {
+      try {
+        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+          const firebaseConfig = JSON.parse(__firebase_config);
+          appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+          const app = initializeApp(firebaseConfig);
+          db = getFirestore(app);
+          auth = getAuth(app);
+
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            const cred = await signInWithCustomToken(auth, __initial_auth_token);
+            currentUser = cred.user;
+          } else {
+            const cred = await signInAnonymously(auth);
+            currentUser = cred.user;
+          }
+
+          useFirebase = true;
+          updateStorageBadge('Общая ёлка (онлайн-синхронизация)', true);
+          subscribeToOrnaments();
+          return;
+        }
+      } catch (err) {
+        console.warn('Firebase недоступен, работаем в локальном режиме:', err);
+      }
+      useFirebase = false;
+      updateStorageBadge('Демо-режим (текущая сессия)', false);
+      renderAll();
+    }
+
+    function subscribeToOrnaments() {
+      if (!useFirebase || !currentUser) return;
+      const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'tree_ornaments');
+      onSnapshot(
+        colRef,
+        (snapshot) => {
+          const list = [];
+          snapshot.forEach((d) => {
+            list.push({ id: d.id, ...d.data() });
+          });
+          // Сортировка по дате добавления в JS
+          list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+          ornaments = list;
+          renderAll();
+        },
+        (error) => {
+          console.error('Ошибка чтения Firestore:', error);
+          showToast('Не удалось загрузить данные с сервера', '⚠️');
+        }
+      );
+    }
+
+    async function createOrnament(data) {
+      if (useFirebase && currentUser) {
+        const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'tree_ornaments');
+        await addDoc(colRef, data);
+      } else {
+        const id = 'local_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+        ornaments.push({ id, ...data });
+        renderAll();
+      }
+    }
+
+    async function approveOrnament(id) {
+      const approved = ornaments.filter((o) => o.status === 'approved');
+      const usedKeys = new Set(approved.map((o) => `${o.x}_${o.y}`));
+      const freeSlots = TREE_SLOTS.filter((s) => !usedKeys.has(`${s.x}_${s.y}`));
+      const slot =
+        freeSlots.length > 0
+          ? freeSlots[Math.floor(Math.random() * freeSlots.length)]
+          : {
+              x: 22 + Math.random() * 56,
+              y: 35 + Math.random() * 44
+            };
+
+      if (useFirebase && currentUser) {
+        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'tree_ornaments', id);
+        await updateDoc(docRef, { status: 'approved', x: slot.x, y: slot.y });
+      } else {
+        const item = ornaments.find((o) => o.id === id);
+        if (item) {
+          item.status = 'approved';
+          item.x = slot.x;
+          item.y = slot.y;
+          renderAll();
+        }
+      }
+      showToast('Шарик одобрен и повешен на ёлку! 🎄');
+    }
+
+    async function removeOrnament(id) {
+      if (useFirebase && currentUser) {
+        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'tree_ornaments', id);
+        await deleteDoc(docRef);
+      } else {
+        ornaments = ornaments.filter((o) => o.id !== id);
+        renderAll();
+      }
+      if (selectedId === id) {
+        selectedId = null;
+        renderPreviewCard();
+      }
+      showToast('Шарик удалён', '🗑️');
+    }
+
+    // =========================================================================
+    // 5. ОТРИСОВКА ЁЛКИ, КАРТОЧКИ ПРОСМОТРА И ПАНЕЛИ УЧИТЕЛЯ
+    // =========================================================================
+    function renderAll() {
+      const approved = ornaments.filter((o) => o.status === 'approved');
+      const pending = ornaments.filter((o) => o.status === 'pending');
+
+      // Бейдж на кнопке «Панель учителя»
+      const badge = document.getElementById('pending-badge');
+      if (pending.length > 0) {
+        badge.textContent = pending.length;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+
+      // Подпись под ёлкой
+      const hint = document.getElementById('tree-status-hint');
+      if (approved.length === 0) {
+        hint.textContent = 'Ёлка пока свободна — станьте первым, кто повесит свой шарик с фото и пожеланием!';
+      } else {
+        hint.textContent = `На ёлке уже украшений: ${approved.length}. Нажмите на любой шарик, чтобы увидеть фото и пожелание!`;
+      }
+
+      // Слой шариков на ёлке
+      const layer = document.getElementById('ornaments-layer');
+      layer.innerHTML = '';
+      approved.forEach((item) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'tree-ornament pointer-events-auto absolute flex flex-col items-center focus:outline-none';
+        btn.style.left = `${item.x ?? 50}%`;
+        btn.style.top = `${item.y ?? 50}%`;
+        btn.style.transform = 'translate(-50%, -50%)';
+        btn.title = `${item.name} — нажмите, чтобы посмотреть`;
+
+        const isActive = selectedId === item.id;
+        btn.innerHTML = `
+          <div class="w-2.5 h-1.5 rounded-t bg-amber-300 -mb-0.5"></div>
+          <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-full p-[2.5px] bauble-ring ${isActive ? 'ring-2 ring-white scale-110' : ''}">
+            <div class="w-full h-full rounded-full overflow-hidden bg-slate-900">
+              <img src="${item.photo || ''}" alt="${escapeHtml(item.name)}" class="w-full h-full object-cover" />
+            </div>
+          </div>
+          <span class="mt-0.5 px-1.5 py-[1px] rounded bg-slate-950/80 border border-amber-300/30 text-[9px] sm:text-[10px] text-amber-100 font-medium max-w-[64px] truncate shadow">
+            ${escapeHtml(item.name)}
+          </span>
+        `;
+        btn.addEventListener('click', () => {
+          selectedId = item.id;
+          stopSlideshow();
+          renderPreviewCard();
+          renderAll();
+        });
+        layer.appendChild(btn);
+      });
+
+      renderPreviewCard();
+      renderTeacherLists(pending, approved);
+    }
+
+    function renderPreviewCard() {
+      const empty = document.getElementById('preview-empty-state');
+      const card = document.getElementById('preview-card-state');
+      const item = ornaments.find((o) => o.id === selectedId && o.status === 'approved');
+
+      if (!item) {
+        empty.classList.remove('hidden');
+        card.classList.add('hidden');
+        card.classList.remove('flex');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      card.classList.remove('hidden');
+      card.classList.add('flex');
+
+      document.getElementById('card-photo').src = item.photo || '';
+      document.getElementById('card-name').textContent = item.name;
+      document.getElementById('card-wish').textContent = `«${item.wish}»`;
+      document.getElementById('card-role').textContent = item.role || '10 класс';
+    }
+
+    function renderTeacherLists(pending, approved) {
+      document.getElementById('count-pending').textContent = pending.length;
+      document.getElementById('count-approved').textContent = approved.length;
+
+      const pendingBox = document.getElementById('pending-list');
+      if (pending.length === 0) {
+        pendingBox.innerHTML = `<p class="text-sm text-slate-400 text-center py-4 bg-slate-900/50 rounded-2xl border border-slate-800">Нет заявок, ожидающих проверки</p>`;
+      } else {
+        pendingBox.innerHTML = '';
+        pending.forEach((item) => {
+          const row = document.createElement('div');
+          row.className = 'flex flex-col sm:flex-row sm:items-center gap-3 p-3 rounded-2xl bg-slate-900/80 border border-amber-300/25';
+          row.innerHTML = `
+            <div class="flex items-center gap-3 flex-1 min-w-0">
+              <img src="${item.photo || ''}" class="w-12 h-12 rounded-full object-cover border-2 border-amber-300 shrink-0" />
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="font-semibold text-amber-100 text-sm truncate">${escapeHtml(item.name)}</span>
+                  <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">${escapeHtml(item.role || '10 класс')}</span>
+                </div>
+                <p class="text-xs text-slate-300 mt-0.5 line-clamp-2">«${escapeHtml(item.wish)}»</p>
+              </div>
+            </div>
+            <div class="flex gap-2 shrink-0">
+              <button data-approve="${item.id}" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition">
+                Одобрить
+              </button>
+              <button data-reject="${item.id}" class="px-3.5 py-1.5 rounded-xl bg-rose-600/80 hover:bg-rose-500 text-white text-xs font-semibold transition">
+                Отклонить
+              </button>
+            </div>
+          `;
+          row.querySelector('[data-approve]').addEventListener('click', () => approveOrnament(item.id));
+          row.querySelector('[data-reject]').addEventListener('click', () => removeOrnament(item.id));
+          pendingBox.appendChild(row);
+        });
+      }
+
+      const approvedBox = document.getElementById('approved-list');
+      if (approved.length === 0) {
+        approvedBox.innerHTML = `<p class="text-sm text-slate-400 text-center py-4 bg-slate-900/50 rounded-2xl border border-slate-800">На ёлке пока нет одобренных шариков</p>`;
+      } else {
+        approvedBox.innerHTML = '';
+        approved.forEach((item) => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-3 p-2.5 rounded-2xl bg-slate-900/60 border border-slate-800';
+          row.innerHTML = `
+            <div class="flex items-center gap-3 min-w-0">
+              <img src="${item.photo || ''}" class="w-10 h-10 rounded-full object-cover border border-amber-300/60 shrink-0" />
+              <div class="min-w-0">
+                <p class="text-sm font-medium text-slate-100 truncate">${escapeHtml(item.name)}</p>
+                <p class="text-[11px] text-slate-400 truncate">«${escapeHtml(item.wish)}»</p>
+              </div>
+            </div>
+            <button data-del="${item.id}" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white text-xs transition shrink-0">
+              Удалить
+            </button>
+          `;
+          row.querySelector('[data-del]').addEventListener('click', () => removeOrnament(item.id));
+          approvedBox.appendChild(row);
+        });
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // =========================================================================
+    // 6. СЛАЙД-ШОУ
+    // =========================================================================
+    function startSlideshow() {
+      const approved = ornaments.filter((o) => o.status === 'approved');
+      if (approved.length === 0) {
+        showToast('Добавьте хотя бы один шарик на ёлку для слайд-шоу', '🎄');
+        return;
+      }
+      document.getElementById('slideshow-icon').textContent = '⏸️';
+      document.getElementById('slideshow-text').textContent = 'Стоп';
+      slideshowIndex = 0;
+      selectedId = approved[0].id;
+      renderAll();
+
+      slideshowTimer = setInterval(() => {
+        const list = ornaments.filter((o) => o.status === 'approved');
+        if (list.length === 0) {
+          stopSlideshow();
+          return;
+        }
+        slideshowIndex = (slideshowIndex + 1) % list.length;
+        selectedId = list[slideshowIndex].id;
+        renderAll();
+      }, 3600);
+    }
+
+    function stopSlideshow() {
+      if (slideshowTimer) {
+        clearInterval(slideshowTimer);
+        slideshowTimer = null;
+      }
+      document.getElementById('slideshow-icon').textContent = '▶️';
+      document.getElementById('slideshow-text').textContent = 'Слайд-шоу';
+    }
+
+    // =========================================================================
+    // 7. ШАБЛОНЫ ПОЖЕЛАНИЙ И ПРЕДПРОСМОТР В МОДАЛКЕ
+    // =========================================================================
+    function renderTemplates() {
+      const box = document.getElementById('templates-list');
+      const list = WISH_TEMPLATES[currentTemplateTab] || [];
+      box.innerHTML = '';
+      list.forEach((text) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'text-left text-[11px] px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-amber-400/25 border border-slate-700 hover:border-amber-300/60 text-slate-200 hover:text-amber-100 transition';
+        b.textContent = text;
+        b.addEventListener('click', () => {
+          const input = document.getElementById('input-wish');
+          input.value = text;
+          updateLivePreview();
+        });
+        box.appendChild(b);
+      });
+    }
+
+    function updateLivePreview() {
+      const nameVal = document.getElementById('input-name').value.trim();
+      const wishVal = document.getElementById('input-wish').value.trim();
+      document.getElementById('live-preview-name').textContent = nameVal || 'Ваше имя';
+      document.getElementById('live-preview-wish').textContent = `«${wishVal || 'С Новым годом, 10 класс!'}»`;
+      document.getElementById('wish-counter').textContent = `${document.getElementById('input-wish').value.length}/160`;
+    }
+
+    // =========================================================================
+    // 8. ОБРАБОТЧИКИ СОБЫТИЙ
+    // =========================================================================
+    function bindEvents() {
+      const modalAdd = document.getElementById('modal-add');
+      const modalTeacher = document.getElementById('modal-teacher');
+
+      // Открытие / закрытие окна добавления
+      document.getElementById('btn-open-add').addEventListener('click', () => {
+        modalAdd.classList.remove('hidden');
+      });
+      document.getElementById('btn-close-add').addEventListener('click', () => {
+        modalAdd.classList.add('hidden');
+      });
+
+      // Выбор роли (Ученик / Родитель)
+      document.querySelectorAll('.role-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedRole = btn.dataset.role;
+          document.querySelectorAll('.role-btn').forEach((b) => {
+            b.className = 'role-btn flex-1 py-2 rounded-xl text-xs font-medium border border-slate-600 bg-slate-900/60 text-slate-300 hover:border-amber-300/50 transition';
+          });
+          btn.className = 'role-btn flex-1 py-2 rounded-xl text-xs font-medium border border-amber-400 bg-amber-400/20 text-amber-100 transition';
+
+          // Автоматически переключаем вкладку шаблонов под выбранную роль
+          currentTemplateTab = selectedRole.includes('Родитель') ? 'parents' : 'students';
+          updateTemplateTabsUI();
+          renderTemplates();
+        });
+      });
+
+      // Вкладки шаблонов
+      const tabStudents = document.getElementById('tab-students');
+      const tabParents = document.getElementById('tab-parents');
+      function updateTemplateTabsUI() {
+        if (currentTemplateTab === 'students') {
+          tabStudents.className = 'flex-1 py-1.5 rounded-lg text-xs font-semibold bg-amber-400 text-slate-950 transition';
+          tabParents.className = 'flex-1 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition';
+        } else {
+          tabParents.className = 'flex-1 py-1.5 rounded-lg text-xs font-semibold bg-amber-400 text-slate-950 transition';
+          tabStudents.className = 'flex-1 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition';
+        }
+      }
+      tabStudents.addEventListener('click', () => {
+        currentTemplateTab = 'students';
+        updateTemplateTabsUI();
+        renderTemplates();
+      });
+      tabParents.addEventListener('click', () => {
+        currentTemplateTab = 'parents';
+        updateTemplateTabsUI();
+        renderTemplates();
+      });
+
+      // Фокус на поле пожелания
+      document.getElementById('btn-add-wish-focus').addEventListener('click', () => {
+        document.getElementById('input-wish').focus();
+      });
+
+      // Ввод имени и пожелания -> живой предпросмотр
+      document.getElementById('input-name').addEventListener('input', updateLivePreview);
+      document.getElementById('input-wish').addEventListener('input', updateLivePreview);
+
+      // Загрузка фото
+      document.getElementById('input-photo').addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          document.getElementById('photo-status').textContent = 'Обработка...';
+          uploadedPhotoDataUrl = await compressImageToSquare(file);
+          document.getElementById('live-preview-img').src = uploadedPhotoDataUrl;
+          document.getElementById('live-preview-img').classList.remove('hidden');
+          document.getElementById('live-preview-placeholder').classList.add('hidden');
+          document.getElementById('photo-status').textContent = 'Фото готово ✅';
+        } catch (err) {
+          console.error(err);
+          document.getElementById('photo-status').textContent = 'Ошибка загрузки';
+          showToast('Не удалось обработать фотографию', '⚠️');
+        }
+      });
+
+      // Отправка шарика на одобрение учителю
+      document.getElementById('btn-submit-bauble').addEventListener('click', async () => {
+        const name = document.getElementById('input-name').value.trim();
+        const wish = document.getElementById('input-wish').value.trim();
+
+        if (!uploadedPhotoDataUrl) {
+          showToast('Пожалуйста, добавьте фотографию для шарика', '📷');
+          return;
+        }
+        if (!name) {
+          showToast('Пожалуйста, укажите имя или фамилию', '✍️');
+          return;
+        }
+        if (!wish) {
+          showToast('Напишите пожелание или выберите готовый шаблон', '💬');
+          return;
+        }
+
+        const btn = document.getElementById('btn-submit-bauble');
+        btn.disabled = true;
+        btn.textContent = 'Отправка...';
+
+        try {
+          await createOrnament({
+            name,
+            wish,
+            role: selectedRole,
+            photo: uploadedPhotoDataUrl,
+            status: 'pending',
+            createdAt: Date.now()
+          });
+
+          // Сброс формы
+          document.getElementById('input-name').value = '';
+          document.getElementById('input-wish').value = '';
+          document.getElementById('input-photo').value = '';
+          uploadedPhotoDataUrl = '';
+          document.getElementById('live-preview-img').classList.add('hidden');
+          document.getElementById('live-preview-placeholder').classList.remove('hidden');
+          document.getElementById('photo-status').textContent = 'Файл не выбран';
+          updateLivePreview();
+          modalAdd.classList.add('hidden');
+
+          showToast('Отправлено! Учитель скоро одобрит ваш шарик', '🎁');
+        } catch (err) {
+          console.error(err);
+          showToast('Ошибка при отправке. Попробуйте ещё раз', '⚠️');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '✨ Отправить на одобрение учителю';
+        }
+      });
+
+      // Кнопка слайд-шоу
+      document.getElementById('btn-slideshow').addEventListener('click', () => {
+        if (slideshowTimer) stopSlideshow();
+        else startSlideshow();
+      });
+
+      // Кнопка «Поделиться в WhatsApp»
+      document.getElementById('btn-whatsapp').addEventListener('click', () => {
+        const url = window.location.href;
+        const message = `Присоединяйтесь к нашей новогодней ёлке 10 класса! Добавьте своё фото и пожелание: ${url}`;
+        const waUrl = `https://wa.me/?text=${encodeURIComponent(message)}`;
+        window.open(waUrl, '_blank', 'noopener,noreferrer');
+      });
+
+      // Панель учителя
+      document.getElementById('btn-open-teacher').addEventListener('click', () => {
+        modalTeacher.classList.remove('hidden');
+        if (isTeacherUnlocked) {
+          document.getElementById('teacher-pin-screen').classList.add('hidden');
+          document.getElementById('teacher-dashboard').classList.remove('hidden');
+        }
+      });
+      document.getElementById('btn-close-teacher').addEventListener('click', () => {
+        modalTeacher.classList.add('hidden');
+      });
+      document.getElementById('btn-unlock-teacher').addEventListener('click', () => {
+        const pin = document.getElementById('input-teacher-pin').value.trim();
+        if (pin === TEACHER_PIN) {
+          isTeacherUnlocked = true;
+          document.getElementById('teacher-pin-screen').classList.add('hidden');
+          document.getElementById('teacher-dashboard').classList.remove('hidden');
+          showToast('Вход выполнен', '🔓');
+        } else {
+          showToast('Неверный PIN-код (подсказка: 2027)', '❌');
+        }
+      });
+    }
+
+    // Запуск при загрузке страницы
+    window.addEventListener('DOMContentLoaded', () => {
+      initSnowCanvas();
+      initGarlandLights();
+      renderTemplates();
+      bindEvents();
+      initStorage();
+    });
+  </script>
+</body>
+</html>
